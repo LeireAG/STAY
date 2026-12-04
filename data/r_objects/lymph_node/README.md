@@ -10,4 +10,4 @@ Sample IDs: Visium slide ID, e.g. `V53M13-062_A1` (Patient_1' ... Patient_4'). S
 
 ## Source
 
-- https://doi.org/10.5281/zenodo.23558413
+- https://doi.org/10.5281/zenodo.23558412

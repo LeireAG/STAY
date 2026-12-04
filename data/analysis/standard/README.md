@@ -11,4 +11,4 @@ Sample IDs: `S01` ... `S20`. See `resources/sample_list.csv`.
 
 ## Source
 
-- https://doi.org/10.5281/zenodo.23558413
+- https://doi.org/10.5281/zenodo.23558412

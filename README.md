@@ -32,7 +32,7 @@ Data goes in `data/<type>/<cohort>/<sample_id>/`. Each cohort folder has a `READ
 
 ## Data availability
 
-- **Processed data** (Space Ranger output, annotations, analysis results, Seurat objects): https://doi.org/10.5281/zenodo.23558413
+- **Processed data** (Space Ranger output, annotations, analysis results, Seurat objects): https://doi.org/10.5281/zenodo.23558412
 - **Raw data** (`data/raw_data/`: FASTQs, images, Loupe alignments): <RAW_DATA_ACCESSION>
 - **STAY cohort and lymph node:** https://doi.org/10.6019/S-BIAD3080 and https://doi.org/10.5281/zenodo.18917100
 
