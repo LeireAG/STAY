@@ -12,7 +12,7 @@ data/                # not tracked by git: download the data into the matching f
   raw_data/                    # FASTQs, H&E/CytAssist images, Loupe alignments
   spaceranger/                 # Space Ranger outs/ per sample
   histopathology_annotation/   # QuPath GeoJSON + spot-level CSVs
-  analysis/                    # intermediate results (detachment annotations and calls, cropped images)
+  analysis/                    # intermediate results (detachment annotations and calls, TLS scores, cropped images)
   r_objects/                   # Seurat/semla .rds objects
 environment/         # conda env (Python) and renv (R)
 resources/           # sample list, Figure 2 config, TLS model coefficients
