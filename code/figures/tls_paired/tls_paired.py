@@ -91,7 +91,7 @@ def main() -> None:
         with plt.rc_context({"font.size": 7, "axes.titlesize": 8}):
             fig, ax = plt.subplots(figsize=(2.4, 2.2))
             sc.pl.spatial(adata, color="TLS score", vmin=lo, vmax=hi, na_color=(0, 0, 0, 0), ax=ax, show=False,
-                          title=sample_id.replace("_", " "), alpha_img=0.6, size=SPOT_SCALE, frameon=False,
+                          title=sample_id.replace("_", " "), alpha=0.6, alpha_img=1.0, size=SPOT_SCALE, frameon=False,
                           colorbar_loc=None)
             cbar = fig.colorbar(plt.cm.ScalarMappable(plt.Normalize(lo, hi), "viridis"), ax=ax, shrink=0.5, aspect=10,
                                 ticks=[lo, hi], format="%.3f", label="TLS score")
