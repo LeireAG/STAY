@@ -107,8 +107,9 @@ python code/figures/diffusion/plot_diffusion_hd.py
 | Script | Figure |
 |---|---|
 | `figure_6_on_reviewed_annotations_copy.Rmd` | 6 A-H, 6C, 3 G |
-| `scatter_plots_figure_6E.Rmd` | 6E |
-| `figure_7/figure_7_copy.Rmd` | 7 A, B, D-I; Supplementary Figures 4-11 (NMF) |
+| `scatter_plots_figure_6E.Rmd` | 6E; housekeeping genes and common area of consecutive Patient 4 sections |
+| `figure_7/figure_7_copy.Rmd` | 7 A, B, D-I; Supplementary Figures 4-11 (NMF); DEGs and pathway enrichment (Additional files 3-10) |
+| `figure_7/cell_type_markers.Rmd` | Supplementary Figure 14 |
 | `figure_7/semla_deconvolution.rmd` | deconvolution used in Figure 7 |
 | `figure_7/cell_proportion_barplot_figure_7K.Rmd` | 7K |
 | `lymph_node_analysis.qmd` | 8 |
