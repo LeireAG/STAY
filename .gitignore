@@ -10,4 +10,8 @@ __pycache__/
 !/results/README.md
 
 /internal/
+<<<<<<< Updated upstream
 data/external/SIMPlex/HD/**
+=======
+.Rproj.user
+>>>>>>> Stashed changes

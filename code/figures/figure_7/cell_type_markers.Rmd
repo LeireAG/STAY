@@ -1,0 +1,136 @@
+---
+title: "cell_type_markers"
+output: html_document
+---
+
+```{r}
+library(semla)
+# Repo root, relative to this notebook (knitr runs chunks from the notebook's folder)
+project_dir <- normalizePath(file.path("..", "..", ".."))
+res_dir <- file.path(project_dir, "results", "figure_7")
+dir.create(res_dir, recursive = TRUE, showWarnings = FALSE)
+library(ggplot2)
+```
+
+```{r} 
+#Load data
+deconv <- readRDS(file = file.path(project_dir, "data", "r_objects", "paired", "paired_object.rds"))
+```
+
+```{r, fig.width=8.5, fig.height=13}
+DefaultAssay(deconv) <- "RNA3"
+cols <- viridis::rocket(11, direction = -1)
+
+
+p_small <- MapFeatures(
+  deconv,
+  #section_number = 2,
+  ncol = 4,
+  features = c("EPCAM"), # "KRT14", "MKI67"
+  pt_size = 0.5,  # Larger spot size for small capture areas
+  image_use = "raw",
+  colors   = cols,
+  scale    = "shared",
+  label_by = "patient_method",
+  #scale_alpha = TRUE, #This can be useful when you want to highlight regions with higher feature values
+  override_plot_dims = TRUE #useful in situations where the tissue section only covers a small fraction of the capture area
+)
+p_small
+
+ggsave(
+  filename    = file.path(res_dir, "cell-type_markers_small_samples.pdf"),
+  plot        = p_small,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
+```
+
+```{r, fig.width=8.5, fig.height=13}
+DefaultAssay(deconv) <- "RNA3"
+cols <- viridis::rocket(11, direction = -1)
+
+
+p_large <- MapFeatures(
+  deconv,
+  #section_number = 2,
+  ncol = 4,
+  features = c("EPCAM"), # "KRT14", "MKI67"
+  pt_size = 0.3,  # Smaller spot size for large capture areas
+  image_use = "raw",
+  colors   = cols,
+  scale    = "shared",
+  label_by = "patient_method",
+  #scale_alpha = TRUE, #This can be useful when you want to highlight regions with higher feature values
+  override_plot_dims = TRUE #useful in situations where the tissue section only covers a small fraction of the capture area
+)
+p_large
+
+ggsave(
+  filename    = file.path(res_dir, "cell-type_markers_large_samples.pdf"),
+  plot        = p_large,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
+```
+
+```{r, fig.width=24, fig.height=28}
+library(patchwork)
+
+DefaultAssay(deconv) <- "RNA3"
+cols <- viridis::rocket(11, direction = -1)
+pastel_turbo <- adjustcolor(viridis::turbo(11), alpha.f = 1, red.f = 1.2, green.f = 1.2, blue.f = 1.2)
+
+# 1 primary canonical marker per compartment: epithelial, CAFs, edothelial, B, T cells, plasmablasts, myeloid cells
+main_markers <- c("EPCAM", "COL1A1", "PECAM1", "CD3E", "MS4A1", "JCHAIN", "CD68")
+main_markers <- main_markers[main_markers %in% rownames(deconv)]
+
+# Order section IDs by patient for STAY and standard
+staffli_meta <- deconv@tools$Staffli@meta_data
+sec_df <- deconv@meta.data |>
+  dplyr::mutate(sampleID = staffli_meta$sampleID) |>
+  dplyr::distinct(sampleID, patient, method) |>
+  dplyr::arrange(patient)
+
+stay_ids <- sec_df$sampleID[sec_df$method == "STAY"]
+std_ids  <- sec_df$sampleID[sec_df$method == "standard"]
+
+#if (!dir.exists(res_dir)) dir.create(res_dir, recursive = TRUE)
+#out_pdf <- file.path(res_dir,"main_cell-type_markers.pdf")
+#pdf(out_pdf, width = 24, height = 28)
+
+#for (gene in main_markers) {
+  p <- MapFeatures(
+  deconv,
+  features        = main_markers,
+  override_plot_dims = TRUE,
+  ncol = 5,
+  image_use = "raw",
+  #section_numbers = stay_ids,
+  label_by = "patient_method",
+  pt_size = 0.8,  # Smaller spot size for large capture areas
+  colors          = pastel_turbo,
+  scale           = "shared",
+  #scale_alpha     = TRUE
+)
+print(p)
+#}
+#dev.off()
+
+# Confirm exact saved location
+#message("Saved to: ", normalizePath(out_pdf))
+ggsave(
+  filename = file.path(res_dir, " main_cell-type_markers.pdf"),
+  plot     = p,
+  width    = 24,
+  height   = 28,
+  limitsize = FALSE
+)
+
+```
+

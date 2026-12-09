@@ -367,3 +367,363 @@ print(p4_det)
 dev.off()
 ```
 
+```{r}
+# Looking into low-expressed genes and housekeeping genes
+# 1. Add gene symbols and define a canonical human housekeeping gene panel in breast cancer
+hk_genes <- c("ACTB", "GAPDH", "B2M", "PUM1", "RPL13A", "EEF1G", "EEF2", "MALAT1") 
+
+gene_attr <- gene_attr %>%
+  mutate(is_hk = rownames(.) %in% hk_genes) # created a column with TRUE or FALSE hk genes
+
+# 1. Full detection rate plot with housekeeping genes highlighted
+p1_det <- ggplot(gene_attr, aes(x = standard_det_rate, y = STAY_det_rate)) +
+  geom_point(size = 0.4, alpha = 0.6, color = "black") +
+  geom_point(data = subset(gene_attr, is_hk), size = 2, color = "dodgerblue") +
+  geom_abline(slope = 1, intercept = 0, color = "red", linetype = "longdash") +
+  ggpubr::stat_cor(method = "pearson", digits = 2, size = 3) +
+  labs(x = "Standard protocol", y = "STAY", title = "Gene detection rate") +
+  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+  theme_minimal(base_size = 13)
+
+# 2. Zoomed-in low-abundance plot (0 to 15% detection rate)
+p1_det_low <- ggplot(subset(gene_attr, standard_det_rate <= 0.15 & STAY_det_rate <= 0.15),
+                     aes(x = standard_det_rate, y = STAY_det_rate)) +
+  geom_point(size = 0.4, alpha = 0.6, color = "black") +
+  geom_abline(slope = 1, intercept = 0, color = "red", linetype = "longdash") +
+  ggpubr::stat_cor(method = "pearson", digits = 2, size = 3) +
+  labs(x = "Standard protocol", y = "STAY", title = "Low-abundance zoom (<=15%)") +
+  coord_equal(xlim = c(0, 0.15), ylim = c(0, 0.15)) +
+  theme_minimal(base_size = 13)
+
+p1_det + p1_det_low
+
+```
+
+```{r}
+
+# looping through patients
+counts <- GetAssayData(vis_mod_norm, assay = "RNA3", slot = "counts")
+meta   <- vis_mod_norm@meta.data
+
+for (i in 1:4) {
+  
+  stay_spots <- rownames(meta)[meta$sample_id == paste0("Patient_", i, "_STAY")]
+  std_spots  <- rownames(meta)[meta$sample_id == paste0("Patient_", i, "_standard")]
+  
+  df <- data.frame(
+    standard_count = rowSums(counts[, std_spots, drop = FALSE]),
+    STAY_count     = rowSums(counts[, stay_spots, drop = FALSE])
+  ) %>%
+    mutate(
+      standard_log_count = log1p(standard_count),
+      STAY_log_count     = log1p(STAY_count),
+      standard_det_rate  = rowMeans(counts[, std_spots, drop = FALSE] > 0),
+      STAY_det_rate      = rowMeans(counts[, stay_spots, drop = FALSE] > 0)
+    )
+  
+  # Save dynamically as gene_attr_1, gene_attr_2, gene_attr_3, gene_attr_4
+  assign(paste0("gene_attr_", i), df)
+}
+```
+
+```{r}
+# Loop for plotting
+det_plots <- list()
+
+for (i in 1:4) {
+  
+  # Retrieve gene_attr_1, gene_attr_2, gene_attr_3, or gene_attr_4
+  df <- get(paste0("gene_attr_", i))
+  
+  max_lim <- max(max(df$STAY_log_count), max(df$standard_log_count))
+  
+  p_umi <- ggplot(df, aes(x = standard_log_count, y = STAY_log_count)) +
+    geom_point(size = 0.4, alpha = 0.6, color = "black") +
+    geom_abline(slope = 1, intercept = 0, color = "red", linetype = "longdash") +
+    ggpubr::stat_cor(method = "pearson", digits = 3, size = 3) +
+    scale_x_continuous(limits = c(0, max_lim)) +
+    scale_y_continuous(limits = c(0, max_lim)) +
+    labs(
+      x     = "Standard protocol (log1p UMI)",
+      y     = "STAY (log1p UMI)",
+      title = paste0("Patient_", i, " Method sensitivity")
+    ) +
+    coord_equal() +
+    theme_minimal(base_size = 13)
+  
+  p_det <- ggplot(df, aes(x = standard_det_rate, y = STAY_det_rate)) +
+    geom_point(size = 0.4, alpha = 0.6) +
+    geom_abline(slope = 1, intercept = 0, color = "red", linetype = "longdash") +
+    ggpubr::stat_cor(method = "pearson", digits = 2, size = 3) +
+    labs(
+      x     = "Standard protocol",
+      y     = "STAY",
+      title = "Gene detection rate"
+    ) +
+    coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+    theme_minimal(base_size = 13)
+  
+  det_plots[[paste0("Patient_", i)]] <- p_umi + p_det
+}
+
+# View any patient's side-by-side plot:
+det_plots[["Patient_1"]]
+det_plots[["Patient_2"]]
+det_plots[["Patient_3"]]
+det_plots[["Patient_4"]]
+```
+
+```{r}
+# loop for plotting house keeoing genes and low abundance genes
+hk_genes <- c("ACTB", "GAPDH", "B2M", "PUM1", "RPL13A", "EEF1G", "EEF2", "MALAT1")
+
+hk_low_plots <- list()
+
+for (i in 1:4) {
+  
+  # Retrieve gene_attr_1, gene_attr_2, gene_attr_3, or gene_attr_4 and add is_hk
+  df <- get(paste0("gene_attr_", i)) %>%
+    mutate(is_hk = rownames(.) %in% hk_genes)
+  
+  # Save the updated table back to gene_attr_1..4 so is_hk stays in your environment
+  assign(paste0("gene_attr_", i), df)
+  
+  # 1. Full detection rate plot with housekeeping genes highlighted
+  p_det <- ggplot(df, aes(x = standard_det_rate, y = STAY_det_rate)) +
+    geom_point(size = 0.4, alpha = 0.6, color = "black") +
+    geom_point(data = subset(df, is_hk), size = 2, color = "dodgerblue") +
+    geom_abline(slope = 1, intercept = 0, color = "red", linetype = "longdash") +
+    ggpubr::stat_cor(method = "pearson", digits = 2, size = 3) +
+    labs(
+      x     = "Standard protocol",
+      y     = "STAY",
+      title = paste0("Patient_", i, " — Gene detection rate")
+    ) +
+    coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+    theme_minimal(base_size = 13)
+  
+  # 2. Zoomed-in low-abundance plot (0 to 15% detection rate)
+  p_det_low <- ggplot(subset(df, standard_det_rate <= 0.15 & STAY_det_rate <= 0.15),
+                      aes(x = standard_det_rate, y = STAY_det_rate)) +
+    geom_point(size = 0.4, alpha = 0.6, color = "black") +
+    geom_abline(slope = 1, intercept = 0, color = "red", linetype = "longdash") +
+    ggpubr::stat_cor(method = "pearson", digits = 2, size = 3) +
+    labs(
+      x     = "Standard protocol",
+      y     = "STAY",
+      title = paste0("Patient_", i, " — Low-abundance zoom (<=15%)")
+    ) +
+    coord_equal(xlim = c(0, 0.15), ylim = c(0, 0.15)) +
+    theme_minimal(base_size = 13)
+  
+  hk_low_plots[[paste0("Patient_", i)]] <- p_det + p_det_low
+}
+
+# View any patient's side-by-side figure:
+hk_low_plots[["Patient_1"]]
+hk_low_plots[["Patient_2"]]
+hk_low_plots[["Patient_3"]]
+hk_low_plots[["Patient_4"]]
+```
+
+```{r}
+# Saving progress
+
+for (plot_key in names(hk_low_plots)) {
+  ggsave(
+    filename    = file.path(res_dir, paste0("hk_low_plot_", plot_key, ".pdf")),
+    plot        = hk_low_plots[[plot_key]],
+    width       = 10,
+    height      = 5.5,
+    units       = "in",
+    useDingbats = FALSE
+  )
+}
+```
+
+
+```{r}
+# Inspect coordinates of both sections
+# Plot using Staffli's true image-aligned coordinates (x, y) — identical physical scale!
+ggplot(coords, aes(x = x, y = y, color = nFeature_RNA3)) +
+  geom_point(size = 1.4) +
+  scale_y_reverse() +
+  scale_color_viridis_c() +
+  coord_fixed() +
+  facet_wrap(~sample_id) +
+  theme_bw()
+```
+
+
+```{r}
+# 1. Exact same array-grid box dimensions (Δx = 140, Δy = 65) for both slides
+dx <- 140
+dy <- 65
+
+# Top-left anchor for each section based on your (x, y) plot
+stay_x0 <- 5;  stay_y0 <- 2    # covers the green lobe in Patient_4_STAY (x: 5..145, y: 2..67)
+std_x0  <- 25; std_y0  <- 32   # covers the matching green core in Patient_4_standard (x: 25..165, y: 22..87)
+
+coords <- coords %>%
+  mutate(
+    in_roi = case_when(
+      sample_id == "Patient_4_STAY" &
+        x >= stay_x0 & x <= (stay_x0 + dx) &
+        y >= stay_y0 & y <= (stay_y0 + dy) ~ TRUE,
+      sample_id == "Patient_4_standard" &
+        x >= std_x0  & x <= (std_x0 + dx) &
+        y >= std_y0  & y <= (std_y0 + dy) ~ TRUE,
+      TRUE ~ FALSE
+    )
+  )
+
+# 2. Check spot counts (will be nearly identical!)
+table(coords$sample_id, coords$in_roi)
+
+# 3. Visual check in the exact same coordinate space
+boxes_xy <- data.frame(
+  sample_id = c("Patient_4_standard", "Patient_4_STAY"),
+  xmin = c(std_x0, stay_x0),
+  xmax = c(std_x0 + dx, stay_x0 + dx),
+  ymin = c(std_y0, stay_y0),
+  ymax = c(std_y0 + dy, stay_y0 + dy)
+)
+
+common_area <- ggplot(coords, aes(x = x, y = y, color = nFeature_RNA3)) +
+  geom_point(size = 0.6) +
+  geom_rect(data = boxes_xy, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+            inherit.aes = FALSE, fill = NA, color = "red", linewidth = 1.1) +
+  scale_y_reverse() +
+  scale_color_viridis_c() +
+  coord_fixed(ratio = 1.75) + # restores the true 1:1 physical square aspect ratio of the 224x128 grid
+  facet_wrap(~sample_id) +
+  theme_bw(base_size = 13)
+```
+
+```{r}
+# Saving progress
+ggsave(
+    filename    = file.path(res_dir, paste0("common_area.pdf")),
+    plot        = common_area,
+    width       = 12,
+    height      = 7,
+    units       = "in",
+    useDingbats = FALSE
+  )
+```
+
+```{r}
+# Gene detection in the same area
+# 1. Selecting the matching ROI barcodes (stay_spots and std_spots)
+stay_spots <- coords$barcode[coords$sample_id == "Patient_4_STAY" & coords$in_roi]
+std_spots  <- coords$barcode[coords$sample_id == "Patient_4_standard" & coords$in_roi]
+
+# Check how many spots were retained in each section
+length(stay_spots)
+length(std_spots)
+
+# 2. Pulling the full RNA3 count matrix (counts):
+counts   <- GetAssayData(vis_mod_norm, assay = "RNA3", slot = "counts")
+hk_genes <- c("ACTB", "GAPDH", "B2M", "PUM1", "RPL13A", "EEF1G", "EEF2", "MALAT1")
+
+# Slicing the matrix columns by those exact ROI barcodes
+gene_attr_p4_roi <- data.frame(
+  standard_det_rate = rowMeans(counts[, std_spots, drop = FALSE] > 0),
+  STAY_det_rate     = rowMeans(counts[, stay_spots, drop = FALSE] > 0)
+) %>%
+  mutate(is_hk = rownames(.) %in% hk_genes)
+
+# 3. Generate the overall detection-rate correlation plot and low-abundance zoom (<= 15%)
+p4_roi_hk <- ggplot(gene_attr_p4_roi, aes(x = standard_det_rate, y = STAY_det_rate)) +
+  geom_point(size = 0.4, alpha = 0.6, color = "black") +
+  geom_point(data = subset(gene_attr_p4_roi, is_hk), size = 2, color = "dodgerblue") +
+  geom_abline(slope = 1, intercept = 0, color = "red", linetype = "longdash") +
+  ggpubr::stat_cor(method = "pearson", digits = 2, size = 3) +
+  labs(x = "Standard protocol", y = "STAY", title = "Patient_4 (Matched tissue ROI) — Detection rate") +
+  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+  theme_minimal(base_size = 13)
+
+p4_roi_low <- ggplot(subset(gene_attr_p4_roi, standard_det_rate <= 0.15 & STAY_det_rate <= 0.15),
+                     aes(x = standard_det_rate, y = STAY_det_rate)) +
+  geom_point(size = 0.4, alpha = 0.6, color = "black") +
+  geom_abline(slope = 1, intercept = 0, color = "red", linetype = "longdash") +
+  ggpubr::stat_cor(method = "pearson", digits = 2, size = 3) +
+  labs(x = "Standard protocol", y = "STAY", title = "Low-abundance zoom (<=15%)") +
+  coord_equal(xlim = c(0, 0.15), ylim = c(0, 0.15)) +
+  theme_minimal(base_size = 13)
+
+p4_roi_hk + p4_roi_low
+
+
+# 3. Single scatter plot across all genes
+p4_roi_det <- ggplot(gene_attr_p4_roi, aes(x = standard_det_rate, y = STAY_det_rate)) +
+  geom_point(size = 0.4, alpha = 0.6, color = "black") +
+  geom_abline(slope = 1, intercept = 0, color = "red", linetype = "longdash") +
+  ggpubr::stat_cor(method = "pearson", digits = 2, size = 3.5) +
+  labs(
+    x = "Standard protocol",
+    y = "STAY",
+    title = "Patient 4 (Matched tissue ROI) — Gene detection rate"
+  ) +
+  coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+  theme_minimal(base_size = 13)
+
+
+```
+
+```{r}
+# save plots
+ggsave(
+    filename    = file.path(res_dir, paste0("p4_roi_det.pdf")),
+    plot        = p4_roi_det,
+    width       = 12,
+    height      = 7,
+    units       = "in",
+    useDingbats = FALSE
+  )
+
+ggsave(
+    filename    = file.path(res_dir, paste0("p4_roi_hk.pdf")),
+    plot        = p4_roi_hk,
+    width       = 12,
+    height      = 7,
+    units       = "in",
+    useDingbats = FALSE
+  )
+
+ggsave(
+    filename    = file.path(res_dir, paste0("p4_roi_low.pdf")),
+    plot        = p4_roi_low,
+    width       = 12,
+    height      = 7,
+    units       = "in",
+    useDingbats = FALSE
+  )
+```
+```{r}
+
+# 1. Extract metadata for only the matched ROI spots in Patient 4
+roi_barcodes <- coords$barcode[coords$in_roi]
+roi_meta <- vis_mod_norm@meta.data[roi_barcodes, ]
+
+# 2. Calculate median and mean (with SD) for genes and transcripts in the matched ROI
+roi_summary <- roi_meta %>%
+  group_by(method) %>%
+  summarise(
+    n_spots        = n(),
+    median_genes   = median(nFeature_RNA3),
+    mean_genes     = round(mean(nFeature_RNA3), 1),
+    sd_genes       = round(sd(nFeature_RNA3), 1),
+    median_UMIs    = median(nCount_RNA3),
+    mean_UMIs      = round(mean(nCount_RNA3), 1),
+    sd_UMIs        = round(sd(nCount_RNA3), 1)
+  )
+
+print(roi_summary)
+
+write.csv(roi_summary,
+          file = file.path(res_dir, "patient4_roi_summary.csv"),
+          row.names = FALSE)
+
+```
+

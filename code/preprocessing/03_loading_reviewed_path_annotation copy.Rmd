@@ -175,6 +175,16 @@ print(section_8)
 png_res <- 1200
 png(filename = file.path(res_dir, "section_8_spot_annotation.png"), width = 15*png_res, height = 8*png_res, res = png_res);print(section_8);dev.off()
 
+ggsave(
+  filename    = file.path(res_dir, "section_8_spot_annotation.pdf"),
+  plot        = section_8,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
+
 ```
 
 ```{r}
@@ -185,6 +195,16 @@ print(section_7)
 
 png_res <- 1200
 png(filename = file.path(res_dir, "section_7_spot_annotation.png"), width = 15*png_res, height = 8*png_res, res = png_res);print(section_7);dev.off()
+
+ggsave(
+  filename    = file.path(res_dir, "section_7_spot_annotation.pdf"),
+  plot        = section_7,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 ```
 
 ```{r}
@@ -195,6 +215,16 @@ print(section_1)
 
 png_res <- 1200
 png(filename = file.path(res_dir, "section_1_spot_annotation.png"), width = 15*png_res, height = 8*png_res, res = png_res);print(section_1);dev.off()
+
+ggsave(
+  filename    = file.path(res_dir, "section_1_spot_annotation.pdf"),
+  plot        = section_1,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 ```
 
 ```{r}
@@ -204,6 +234,16 @@ print(section_2)
 
 png_res <- 1200
 png(filename = file.path(res_dir, "section_2_spot_annotation.png"), width = 15*png_res, height = 8*png_res, res = png_res);print(section_2);dev.off()
+
+ggsave(
+  filename    = file.path(res_dir, "section_2_spot_annotation.pdf"),
+  plot        = section_2,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 ```
 
 ```{r}
@@ -215,6 +255,15 @@ print(section_3)
 png_res <- 1200
 png(filename = file.path(res_dir, "section_3_spot_annotation.png"), width = 15*png_res, height = 8*png_res, res = png_res);print(section_3);dev.off()
 
+ggsave(
+  filename    = file.path(res_dir, "section_3_spot_annotation.pdf"),
+  plot        = section_3,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 ```
 
 ```{r}
@@ -225,6 +274,16 @@ print(section_4)
 
 png_res <- 1200
 png(filename = file.path(res_dir, "section_4_spot_annotation.png"), width = 15*png_res, height = 8*png_res, res = png_res);print(section_4);dev.off()
+
+ggsave(
+  filename    = file.path(res_dir, "section_4_spot_annotation.pdf"),
+  plot        = section_4,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 ```
 
 ```{r}
@@ -235,6 +294,16 @@ print(section_5)
 
 png_res <- 1200
 png(filename = file.path(res_dir, "section_5_spot_annotation.png"), width = 15*png_res, height = 8*png_res, res = png_res);print(section_5);dev.off()
+
+ggsave(
+  filename    = file.path(res_dir, "section_5_spot_annotation.pdf"),
+  plot        = section_5,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 ```
 
 ```{r}
@@ -244,6 +313,16 @@ print(section_6)
 
 png_res <- 1200
 png(filename = file.path(res_dir, "section_6_spot_annotation.png"), width = 15*png_res, height = 8*png_res, res = png_res);print(section_6);dev.off()
+
+ggsave(
+  filename    = file.path(res_dir, "section_6_spot_annotation.pdf"),
+  plot        = section_6,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 
 ```
 

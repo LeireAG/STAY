@@ -127,6 +127,27 @@ ggsave(file.path(res_dir, "gene_loadings_heatmap_NMF13_24.pdf"), plot = p3, widt
 
 ```
 
+Marker gene differences between STAY and standard methods
+
+```{r}
+# fetch feature.loadings from DimReduc object
+nmf_loadings <- vis_mod_nmf[["nmf"]]@feature.loadings
+
+# Convert to long format and group data by factor
+gene_loadings_sorted <- nmf_loadings |> 
+  as.data.frame() |> 
+  tibble::rownames_to_column(var = "gene") |> 
+  as_tibble() |> 
+  tidyr::pivot_longer(all_of(colnames(nmf_loadings)), names_to = "fctr", values_to = "loading") |> 
+  mutate(fctr = factor(fctr, colnames(nmf_loadings))) |> 
+  group_by(fctr) |> 
+  arrange(fctr, -loading)
+
+# Extract top 10 genes per factor
+gene_loadings_sorted |> 
+  slice_head(n = 10)
+```
+
 Visualization of factors spatially for Supplementary figures 4 to 11
 
 ```{r plot_NMF, fig.width=14, fig.height=25}
@@ -313,6 +334,17 @@ p_Bcells_patient4_STAY <- lapply(seq_along(selected_celltypes), function(i) {
           legend.text = element_text(angle = 0))
 }) |> setNames(nm = selected_celltypes)
 
+print(p_Bcells_patient4_STAY)
+
+ggsave(
+  filename    = file.path(res_dir, "p_Bcells_patient4_STAY.pdf"),
+  plot        = p_Bcells_patient4_STAY[["B-cells"]],
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 ```
 
 ```{r width = 8, height = 6}
@@ -337,6 +369,17 @@ p_NMF11_patient4_STAY <- MapFeatures(deconv,
     legend.position = "right",
     legend.text = element_text(angle = 0)
   )
+
+p_NMF11_patient4_STAY
+ggsave(
+  filename    = file.path(res_dir, "p_NMF11_patient4_STAY.pdf"),
+  plot        = p_NMF11_patient4_STAY,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 
 ```
 
@@ -364,6 +407,19 @@ p_plasma_Patient4_STAY <- lapply(seq_along(selected_celltypes), function(i) {
           legend.text = element_text(angle = 0))
 }) |> setNames(nm = selected_celltypes)
 
+p_plasma_Patient4_STAY
+
+
+ggsave(
+  filename    = file.path(res_dir, "p_plasma_Patient4_STAY.pdf"),
+  plot        = p_plasma_Patient4_STAY[["Plasmablasts"]],
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
+
 ```
 
 ```{r width = 8, height = 6}
@@ -387,6 +443,19 @@ p_NMF21_Patient4_STAY <- MapFeatures(deconv,
     legend.position = "right",
     legend.text = element_text(angle = 0)
   )
+
+p_NMF21_Patient4_STAY
+
+ggsave(
+  filename    = file.path(res_dir, "p_NMF21_Patient4_STAY.pdf"),
+  plot        = p_NMF21_Patient4_STAY,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
+
 
 ```
 
@@ -414,6 +483,18 @@ p_myeloid_Patient4_STAY <- lapply(seq_along(selected_celltypes), function(i) {
           legend.text = element_text(angle = 0))
 }) |> setNames(nm = selected_celltypes)
 
+p_myeloid_Patient4_STAY
+
+ggsave(
+  filename    = file.path(res_dir, "p_myeloid_Patient4_STAY.pdf"),
+  plot        = p_myeloid_Patient4_STAY[["Myeloid"]],
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
+
 ```
 
 ```{r width = 8, height = 6}
@@ -438,6 +519,17 @@ p_NMF10_Patient4_STAY <- MapFeatures(deconv,
     legend.text = element_text(angle = 0)
   )
 
+p_NMF10_Patient4_STAY
+
+ggsave(
+  filename    = file.path(res_dir, "p_NMF10_Patient4_STAY.pdf"),
+  plot        = p_NMF10_Patient4_STAY,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 ```
 
 Starting plotting patient 4 - standard
@@ -461,6 +553,17 @@ p_Bcells_Patient4_stanadard <- lapply(seq_along(selected_celltypes), function(i)
           legend.text = element_text(angle = 0))
 }) |> setNames(nm = selected_celltypes)
 
+p_Bcells_Patient4_stanadard
+
+ggsave(
+  filename    = file.path(res_dir, "p_Bcells_Patient4_stanadard.pdf"),
+  plot        = p_Bcells_Patient4_stanadard[["B-cells"]],
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 ```
 
 ```{r}
@@ -483,6 +586,17 @@ p_Plasmablast_Patient4_standard <- lapply(seq_along(selected_celltypes), functio
           legend.text = element_text(angle = 0))
 }) |> setNames(nm = selected_celltypes)
 
+p_Plasmablast_Patient4_standard 
+
+ggsave(
+  filename    = file.path(res_dir, "p_Plasmablast_Patient4_standard .pdf"),
+  plot        = p_Plasmablast_Patient4_standard [["Plasmablasts"]],
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 ```
 
 
@@ -580,14 +694,24 @@ p_myeloid_Patient4_standard <- lapply(seq_along(selected_celltypes), function(i)
           legend.text = element_text(angle = 0))
 }) |> setNames(nm = selected_celltypes)
 
+p_myeloid_Patient4_standard
 
+ggsave(
+  filename    = file.path(res_dir, "p_myeloid_Patient4_standard.pdf"),
+  plot        = p_myeloid_Patient4_standard  [["Myeloid"]],
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 ```
 
 
 ```{r width = 8, height = 6}
 #trying to map NMF
-p_NMF10_Patient4_standard <- MapFeatures(deconv, 
-            features = paste0("NMF_", 10),
+p_NMF21_Patient4_standard <- MapFeatures(deconv, 
+            features = paste0("NMF_", 21),
             section_number = 7,
             override_plot_dims = TRUE, 
             pt_size = 1.3, 
@@ -597,6 +721,18 @@ p_NMF10_Patient4_standard <- MapFeatures(deconv,
             colors = viridis::magma(n = 11, direction = -1)) &
   theme(plot.title = element_blank(), 
         legend.position = "right", legend.text = element_text(angle = 0))
+
+
+p_NMF21_Patient4_standard
+ggsave(
+  filename    = file.path(res_dir, "p_NMF21_Patient4_standard.pdf"),
+  plot        = p_NMF21_Patient4_standard,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 8.5,
+  height      = 13.5,
+  units       = "in"
+)
 
 ```
 
@@ -624,5 +760,365 @@ p_Tcells_Patient4_standard <- lapply(seq_along(selected_celltypes), function(i) 
 }) |> setNames(nm = selected_celltypes)
 
 
+```
+
+
+Epithelial vs Non-epithelial DEGs
+
+```{r}
+library(Seurat)
+library(dplyr)
+library(tidyr)
+
+run_epi_vs_nonepi <- function(obj, assay = "RNA3") {
+  meta <- obj@meta.data
+  # Keep only spots annotated in this layer
+  has_epi <- !is.na(meta$Epithelial_Anno) & meta$Epithelial_Anno != ""
+  has_other_tissue <- (!is.na(meta$Stroma_Anno) & meta$Stroma_Anno != "") |
+                      (!is.na(meta$Immune_Anno) & meta$Immune_Anno != "") |
+                      (!is.na(meta$Additional_Anno) & meta$Additional_Anno != "")
+  
+  # Keep only annotated tissue spots (excludes empty/unannotated spots)
+  valid_cells <- rownames(meta)[has_epi | has_other_tissue]
+  sub_obj <- subset(obj, cells = valid_cells)
+  
+  sub_obj$epi_group <- ifelse(
+    !is.na(sub_obj$Epithelial_Anno) & sub_obj$Epithelial_Anno != "",
+    "Epithelial",
+    "Non-epithelial"
+  )
+  
+  combos <- unique(sub_obj@meta.data[, c("patient", "method")])
+  
+  res <- lapply(seq_len(nrow(combos)), \(i) {
+    p <- combos$patient[i]
+    m <- combos$method[i]
+    # Subsets to a single patient + single method (e.g., Patient_1 + STAY)
+    pm_obj <- subset(sub_obj, subset = patient == p & method == m)
+    Idents(pm_obj) <- "epi_group"
+    # Keep sub-regions with at least 10 spots so Wilcoxon test runs cleanly
+    if (sum(Idents(pm_obj) == "Epithelial") < 10 || sum(Idents(pm_obj) == "Non-epithelial") < 10) {
+      return(NULL)
+    }
+    
+    # Run FindAllMarkers so you get every single gene marker for BOTH "Epithelial" and "Non-epithelial"
+    FindAllMarkers(
+      pm_obj, #Run DGE for one patient and method at a time
+      assay = assay,
+      only.pos = FALSE,
+      logfc.threshold = 0,
+      min.pct = 0,
+      test.use = "wilcox",
+      return.thresh = 1
+    ) |>
+      mutate(patient = p, method = m)
+  })
+  
+  bind_rows(res)
+}
+
+```
+
+```{r}
+# Run DGE
+deg_epi_binary <- run_epi_vs_nonepi(vis_mod_nmf)
+```
+
+```{r}
+#checking results
+table(deg_epi_binary$cluster, deg_epi_binary$method)
+table(deg_epi$patient, deg_epi$method)
+```
+
+
+```{r}
+
+# 1. Define significant DEGs in BOTH directions (abs(avg_log2FC) > 0.25) with epithelial as single axis
+sig_epi_binary <- deg_epi_binary |>
+  filter(cluster == "Epithelial", p_val_adj < 0.05, abs(avg_log2FC) > 0.25)
+
+#GO TO: Calcualting Spearman and Pearson correlation
+```
+
+Calcualting Spearman and Pearson correlation
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# 1. Pair STAY and standard log2FC values for significant DEGs per patient & compartment
+#fc_cor_df <- sig_epi_binary |>
+  #select(patient, cluster, gene, method, avg_log2FC) |>
+  #pivot_wider(names_from = method, values_from = avg_log2FC)
+  #drop_na(STAY, standard)
+# 2. Union dataframe for correlations (start from deg_epi_binary, then semi_join)
+fc_cor_df <- deg_epi_binary |>
+  semi_join(sig_epi_binary, by = c("patient", "cluster", "gene")) |>
+  select(patient, cluster, gene, method, avg_log2FC) |>
+  pivot_wider(names_from = method, values_from = avg_log2FC) |>
+  drop_na(STAY, standard)
+# 2. Compute Pearson (r) and Spearman (rho) correlations per patient and compartment
+cor_labels <- fc_cor_df |>
+  group_by(patient, cluster) |>
+  summarise(
+    n_total = n(),
+    n_shared = sum(!is.na(STAY) & !is.na(standard)),
+    r       = cor(STAY, standard, method = "pearson", use = "complete.obs"), #computes all gene pairs not just shared
+    rho     = cor(STAY, standard, method = "spearman", use = "complete.obs"),
+    .groups = "drop"
+  ) |>
+  mutate(
+    label = sprintf("Shared: %d / %d\nr = %.2f, ρ = %.2f", n_shared, n_total, r, rho))
+
+# 3. Plot log2FC correlation across patients (rows) and compartments (columns)
+p_fc_cor <- ggplot(fc_cor_df, aes(x = standard, y = STAY)) +
+  geom_point(size = 0.4, alpha = 0.6, color = "black") +
+  geom_abline(slope = 1, intercept = 0, color = "red", linetype = "longdash") +
+  geom_text(
+    data = cor_labels,
+    aes(x = -Inf, y = Inf, label = label),
+    hjust = -0.1, vjust = 1.2, size = 3.2, fontface = "bold"
+  ) +
+  facet_grid(patient ~ cluster, scales = "free") +
+  labs(
+    x     = "standard (avg_log2FC)",
+    y     = "STAY (avg_log2FC)",
+    title = "Concordance of DEG Effect Sizes Across Workflows"
+  ) +
+  theme_bw(base_size = 11) +
+  theme(
+    strip.background = element_rect(fill = "grey92"),
+    strip.text       = element_text(face = "bold"),
+    plot.title       = element_text(face = "bold", hjust = 0.5)
+  )
+
+p_fc_cor
+
+# Save editable vector PDF inside res_dir
+ggsave(
+  filename    = file.path(res_dir, "DEG_log2FC_Correlation.pdf"),
+  plot        = p_fc_cor,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 14,
+  height      = 10,
+  units       = "in"
+)
+```
+
+```{r}
+#correlation plots in a 2x2 grid
+p_fc_cor <- ggplot(fc_cor_df, aes(x = standard, y = STAY)) +
+  geom_point(size = 0.4, alpha = 0.6, color = "black") +
+  geom_abline(slope = 1, intercept = 0, color = "red", linetype = "longdash") +
+  geom_text(
+    data = cor_labels,
+    aes(x = -Inf, y = Inf, label = label),
+    hjust = -0.1, vjust = 1.2, size = 3.2, fontface = "bold"
+  ) +
+  facet_wrap(~ patient, ncol = 2) +
+  coord_fixed(ratio = 1, xlim = c(-6, 6), ylim = c(-6, 6)) +
+  labs(
+    x        = "standard (avg_log2FC)",
+    y        = "STAY (avg_log2FC)",
+    title    = "Concordance of DEG Effect Sizes Across Workflows",
+    subtitle = "Epithelial vs. Non-epithelial"
+  ) +
+  theme_bw(base_size = 11) +
+  theme(
+    strip.background = element_rect(fill = "grey92"),
+    strip.text       = element_text(face = "bold"),
+    plot.title       = element_text(face = "bold", hjust = 0.5),
+    plot.subtitle    = element_text(face = "bold", hjust = 0.5)
+  )
+
+p_fc_cor
+
+ggsave(
+  filename    = file.path(res_dir, "DEG_log2FC_Correlation.pdf"),
+  plot        = p_fc_cor,
+  device      = "pdf",
+  useDingbats = FALSE,
+  width       = 14,
+  height      = 10,
+  units       = "in"
+)
+```
+
+# Run functional enrichment analysis on top 500 epithelial and non-epithelial genes
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(gprofiler2)
+
+# 1. Background = all tested genes
+bg_genes <- unique(deg_epi_binary$gene) # To remove genes that have not been captured in the spatial experiment 
+
+# ==============================================================================
+# BLOCK 1: EPITHELIAL (avg_log2FC > 0.5, sorted descending) custom p_value 0.05
+# ==============================================================================
+top_epi_genes <- deg_epi_binary |>
+  filter(cluster == "Epithelial", 
+         p_val_adj < 0.05, 
+         avg_log2FC > 0.5,
+         pct.1 >= 0.1 ) |> # To remove sparse outliers
+  group_by(patient, method) |>
+  arrange(desc(avg_log2FC)) |>
+  slice_head(n = 500) |>
+  summarise(genes = list(gene), .groups = "drop") |>
+  mutate(query_id = paste(patient, method, sep = "__"))
+
+epi_lists <- setNames(top_epi_genes$genes, top_epi_genes$query_id)
+
+fea_epi <- gost(
+  query          = epi_lists,
+  organism       = "hsapiens",       
+  ordered_query  = TRUE,
+  sources        = "GO:BP",
+  custom_bg      = bg_genes,
+  user_threshold = 0.05
+)$result |>
+  as_tibble() |>
+  separate(query, into = c("patient", "method"), sep = "__") |>
+  mutate(compartment = "Epithelial")
+
+# Inspect top Epithelial terms
+fea_epi |>
+  select(patient, method, p_value, intersection_size, term_name) |>
+  group_by(patient, method) |>
+  slice_head(n = 5)
+
+# Check how many GO terms every patient has
+fea_epi |> count(patient, method)
+
+# ==============================================================================
+# BLOCK 2: NON-EPITHELIAL (avg_log2FC < -0.5, sorted ascending!)
+# ==============================================================================
+top_nonepi_genes <- deg_epi_binary |>
+  filter(cluster == "Epithelial", 
+         p_val_adj < 0.05, 
+         avg_log2FC < -0.5,
+         pct.2 >= 0.1) |>
+  group_by(patient, method) |>
+  arrange(avg_log2FC) |>            # Ascending so most negative (-5, -4...) is first!
+  slice_head(n = 500) |>
+  summarise(genes = list(gene), .groups = "drop") |>
+  mutate(query_id = paste(patient, method, sep = "__"))
+
+nonepi_lists <- setNames(top_nonepi_genes$genes, top_nonepi_genes$query_id)
+
+fea_nonepi <- gost(
+  query          = nonepi_lists,
+  organism       = "hsapiens",       # Change to "mmusculus" if mouse
+  ordered_query  = TRUE,
+  sources        = "GO:BP",
+  custom_bg      = bg_genes,
+  user_threshold = 0.05
+)$result |>
+  as_tibble() |>
+  separate(query, into = c("patient", "method"), sep = "__") |>
+  mutate(compartment = "Non-epithelial")
+
+# Inspect top Non-epithelial terms
+fea_nonepi |>
+  select(patient, method, p_value, intersection_size, term_name) |>
+  group_by(patient, method) |>
+  slice_head(n = 5)
+
+# Check how many GO terms every patient has
+fea_nonepi |> count(patient, method)
+```
+
+Saving results in tables
+```{r}
+library(dplyr)
+library(tidyr)
+
+fea_all <- bind_rows(fea_epi, fea_nonepi)
+
+# Rank GO:BP terms per patient, method, and compartment
+ranked_go <- fea_all |>
+  group_by(compartment, patient, method) |>
+  arrange(p_value, .by_group = TRUE) |>
+  mutate(rank = row_number()) |>
+  ungroup()
+
+# Consensus GO:BP terms across patients and methods
+consensus_go_table <- ranked_go |>
+  #filter(rank <= 10) |> #if we want to find a pathway inside the 10 most significant terms
+  group_by(compartment, term_id, term_name, method) |>
+  summarise(
+    n_patients  = n_distinct(patient),
+    median_padj = signif(median(p_value), 2),
+    best_rank   = min(rank),
+    .groups     = "drop"
+  ) |>
+  pivot_wider(
+    names_from  = method,
+    values_from = c(n_patients, median_padj, best_rank),
+    values_fill = list(n_patients = 0)
+  ) |>
+  mutate(total_patients = rowSums(across(starts_with("n_patients_")))) |>
+  arrange(compartment, desc(total_patients))
+
+print(consensus_go_table, n = 40)
+```
+
+```{r}
+library(dplyr)
+library(tidyr)
+
+# Combine epithelial and non-epithelial results and assign rank 1..10 per patient & method
+ranked_tables <- bind_rows(fea_epi, fea_nonepi) |>
+  group_by(compartment, patient, method) |>
+  arrange(p_value, .by_group = TRUE) |>
+  slice_head(n = 10) |>
+  mutate(
+    Rank    = row_number(),
+    Pathway = term_name,
+    padj    = signif(p_value, 2)
+  ) |>
+  ungroup() |>
+  select(compartment, patient, Rank, method, Pathway, padj) |>
+  pivot_wider(
+    names_from  = method,
+    values_from = c(Pathway, padj),
+    names_glue  = "{method}_{.value}"
+  )
+
+# Inspect all tables split by compartment and patient
+tables_list <- ranked_tables |>
+  group_split(compartment, patient)
+
+# Print each table cleanly in the console
+for (tbl in tables_list) {
+  cat("\n========================================\n")
+  cat("Compartment:", unique(tbl$compartment), "| Patient:", unique(tbl$patient), "\n")
+  cat("========================================\n")
+  print(tbl |> select(-compartment, -patient), n = 10, width = Inf)
+}
+```
+
+
+```{r}
+#Save tables 
+write.csv(
+  ranked_tables,
+  file = file.path(res_dir, "Reviewer_GO_Enrichment_Tables.csv"),
+  row.names = FALSE
+)
+
+tables_list <- ranked_tables |> group_split(compartment, patient)
+
+for (tbl in tables_list) {
+  comp_short <- ifelse(unique(tbl$compartment) == "Epithelial", "Epi", "NonEpi")
+  file_name  <- paste0("GO_", comp_short, "_", unique(tbl$patient), ".csv")
+  write.csv(
+    tbl |> select(-compartment, -patient),
+    file = file.path(res_dir, file_name),
+    row.names = FALSE
+  )
+}
 ```
 
